@@ -55,15 +55,15 @@ const ArticleGenerator = ({ onGeneration }) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    setResult(null);
+    setResults([]);
 
     try {
       const response = await axios.post(
         `${API}/generate/article`,
-        { title, keywords, length, tone, language },
+        { title, keywords, length, tone, language, count },
         { withCredentials: true }
       );
-      setResult(response.data);
+      setResults(response.data.contents);
       onGeneration(response.data.credits_remaining);
     } catch (error) {
       setError(error.response?.data?.detail || 'Failed to generate article');
@@ -72,12 +72,10 @@ const ArticleGenerator = ({ onGeneration }) => {
     }
   };
 
-  const handleCopy = () => {
-    if (result) {
-      navigator.clipboard.writeText(result.content);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
+  const handleCopy = (content, index) => {
+    navigator.clipboard.writeText(content);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 2000);
   };
 
   return (

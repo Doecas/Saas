@@ -46,7 +46,7 @@ const SocialPostGenerator = ({ onGeneration }) => {
     try {
       const response = await axios.post(
         `${API}/generate/social`,
-        { platform, topic, tone },
+        { platform, topic, tone, language },
         { withCredentials: true }
       );
       setResult(response.data);

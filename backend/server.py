@@ -64,6 +64,7 @@ class SocialPostRequest(BaseModel):
     platform: str  # 'linkedin', 'twitter', 'facebook', 'instagram'
     topic: str
     tone: str = "professional"  # professional, casual, funny, inspiring
+    language: str = "english"  # Target language for content
 
 
 class ArticleRequest(BaseModel):
@@ -71,6 +72,7 @@ class ArticleRequest(BaseModel):
     keywords: List[str]
     length: str = "medium"  # short, medium, long
     tone: str = "informative"
+    language: str = "english"  # Target language for content
 
 
 class ProductDescriptionRequest(BaseModel):
@@ -78,6 +80,7 @@ class ProductDescriptionRequest(BaseModel):
     features: List[str]
     target_audience: str
     tone: str = "persuasive"
+    language: str = "english"  # Target language for content
 
 
 # ==================== AUTH HELPERS ====================

@@ -405,13 +405,19 @@ async def generate_product_description(
     
     features_str = "\n".join([f"- {feature}" for feature in request.features])
     
+    # Language instruction
+    language_instruction = f"Write the entire description in {request.language.capitalize()}." if request.language != "english" else ""
+    
     prompt = f"""Create a {request.tone} product description for:
 
 Product Name: {request.product_name}
 Target Audience: {request.target_audience}
+Language: {request.language.capitalize()}
 
 Key Features:
 {features_str}
+
+{language_instruction}
 
 Requirements:
 - Write a compelling headline
@@ -420,6 +426,7 @@ Requirements:
 - Use {request.tone} language
 - Include a call-to-action
 - Keep it concise but impactful (200-400 words)
+- Write the entire description in {request.language.capitalize()}
 
 Generate the product description:"""
     

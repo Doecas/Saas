@@ -11,6 +11,7 @@ const ArticleGenerator = ({ onGeneration }) => {
   const [keywordInput, setKeywordInput] = useState('');
   const [length, setLength] = useState('medium');
   const [tone, setTone] = useState('informative');
+  const [language, setLanguage] = useState('english');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -23,6 +24,19 @@ const ArticleGenerator = ({ onGeneration }) => {
   ];
 
   const tones = ['informative', 'professional', 'casual', 'technical', 'conversational'];
+  
+  const languages = [
+    { id: 'english', name: 'English', flag: '🇬🇧' },
+    { id: 'french', name: 'Français', flag: '🇫🇷' },
+    { id: 'spanish', name: 'Español', flag: '🇪🇸' },
+    { id: 'german', name: 'Deutsch', flag: '🇩🇪' },
+    { id: 'italian', name: 'Italiano', flag: '🇮🇹' },
+    { id: 'portuguese', name: 'Português', flag: '🇵🇹' },
+    { id: 'dutch', name: 'Nederlands', flag: '🇳🇱' },
+    { id: 'arabic', name: 'العربية', flag: '🇸🇦' },
+    { id: 'chinese', name: '中文', flag: '🇨🇳' },
+    { id: 'japanese', name: '日本語', flag: '🇯🇵' }
+  ];
 
   const handleAddKeyword = (e) => {
     e.preventDefault();

@@ -130,6 +130,12 @@ async def get_current_user(request: Request) -> User:
 
 # ==================== AUTH ROUTES ====================
 
+@api_router.get("/")
+async def root():
+    """Health check endpoint"""
+    return {"status": "ok", "message": "ContentAI API is running"}
+
+
 @api_router.post("/auth/session")
 async def create_session(request: Request, response: Response):
     """Process session_id from Emergent Auth and create backend session"""

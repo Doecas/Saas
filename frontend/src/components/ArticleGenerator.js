@@ -215,6 +215,30 @@ const ArticleGenerator = ({ onGeneration }) => {
           </select>
         </div>
 
+        {/* Number of Variations */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Number of Variations (1 credit per variation)
+          </label>
+          <div className="flex items-center space-x-4">
+            <input
+              type="range"
+              min="1"
+              max="7"
+              value={count}
+              onChange={(e) => setCount(parseInt(e.target.value))}
+              className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+              data-testid="count-slider"
+            />
+            <div className="flex items-center justify-center w-16 h-12 bg-purple-100 text-purple-700 font-bold text-xl rounded-lg">
+              {count}
+            </div>
+          </div>
+          <p className="text-sm text-gray-500 mt-1">
+            This will use {count} credit{count > 1 ? 's' : ''}
+          </p>
+        </div>
+
         {/* Error Message */}
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg" data-testid="error-message">

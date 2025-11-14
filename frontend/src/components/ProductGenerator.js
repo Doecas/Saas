@@ -1,0 +1,228 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+import { Loader2, Copy, Check, X } from 'lucide-react';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const ProductGenerator = ({ onGeneration }) => {
+  const [productName, setProductName] = useState('');
+  const [features, setFeatures] = useState([]);
+  const [featureInput, setFeatureInput] = useState('');
+  const [targetAudience, setTargetAudience] = useState('');
+  const [tone, setTone] = useState('persuasive');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState(null);
+
+  const tones = ['persuasive', 'professional', 'casual', 'luxury', 'friendly'];
+
+  const handleAddFeature = (e) => {
+    e.preventDefault();
+    if (featureInput.trim() && !features.includes(featureInput.trim())) {
+      setFeatures([...features, featureInput.trim()]);
+      setFeatureInput('');
+    }
+  };
+
+  const handleRemoveFeature = (feature) => {
+    setFeatures(features.filter((f) => f !== feature));
+  };
+
+  const handleGenerate = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const response = await axios.post(
+        `${API}/generate/product`,
+        { product_name: productName, features, target_audience: targetAudience, tone },
+        { withCredentials: true }
+      );
+      setResult(response.data);
+      onGeneration(response.data.credits_remaining);
+    } catch (error) {
+      setError(error.response?.data?.detail || 'Failed to generate description');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopy = () => {
+    if (result) {
+      navigator.clipboard.writeText(result.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gray-800 mb-6" data-testid="product-title">
+        Generate Product Description
+      </h2>
+
+      <form onSubmit={handleGenerate} className="space-y-6">
+        {/* Product Name */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Product Name
+          </label>
+          <input
+            type="text"
+            value={productName}
+            onChange={(e) => setProductName(e.target.value)}
+            placeholder="E.g., Premium Wireless Headphones"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+            required
+            data-testid="product-name-input"
+          />
+        </div>
+
+        {/* Target Audience */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Target Audience
+          </label>
+          <input
+            type="text"
+            value={targetAudience}
+            onChange={(e) => setTargetAudience(e.target.value)}
+            placeholder="E.g., Music professionals, Gamers, Commuters..."
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+            required
+            data-testid="target-audience-input"
+          />
+        </div>
+
+        {/* Features */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Key Features (Press Enter to add)
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={featureInput}
+              onChange={(e) => setFeatureInput(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleAddFeature(e)}
+              placeholder="Add a feature..."
+              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+              data-testid="feature-input"
+            />
+            <button
+              type="button"
+              onClick={handleAddFeature}
+              className="px-6 py-3 bg-gray-200 hover:bg-gray-300 rounded-lg font-medium transition"
+              data-testid="add-feature-btn"
+            >
+              Add
+            </button>
+          </div>
+          {features.length > 0 && (
+            <div className="space-y-2 mt-3">
+              {features.map((feature, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between bg-gray-50 px-4 py-2 rounded-lg"
+                  data-testid={`feature-item-${index}`}
+                >
+                  <span className="text-gray-700">{feature}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveFeature(feature)}
+                    className="text-gray-400 hover:text-red-600"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Tone Selection */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Tone
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {tones.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTone(t)}
+                className={`px-4 py-2 rounded-lg font-medium capitalize transition ${
+                  tone === t
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                data-testid={`tone-${t}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg" data-testid="error-message">
+            {error}
+          </div>
+        )}
+
+        {/* Generate Button */}
+        <button
+          type="submit"
+          disabled={loading || features.length === 0}
+          className="w-full bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition flex items-center justify-center space-x-2"
+          data-testid="generate-btn"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" />
+              <span>Generating Description...</span>
+            </>
+          ) : (
+            <span>Generate Description</span>
+          )}
+        </button>
+      </form>
+
+      {/* Result */}
+      {result && (
+        <div className="mt-8 space-y-4" data-testid="result-container">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-gray-800">Generated Description</h3>
+            <button
+              onClick={handleCopy}
+              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+              data-testid="copy-btn"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-green-600" />
+                  <span className="text-green-600 font-medium">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
+            <p className="whitespace-pre-wrap text-gray-800" data-testid="generated-content">{result.content}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ProductGenerator;

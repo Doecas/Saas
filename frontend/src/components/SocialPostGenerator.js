@@ -10,9 +10,10 @@ const SocialPostGenerator = ({ onGeneration }) => {
   const [topic, setTopic] = useState('');
   const [tone, setTone] = useState('professional');
   const [language, setLanguage] = useState('english');
+  const [count, setCount] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [results, setResults] = useState([]);
+  const [copiedIndex, setCopiedIndex] = useState(null);
   const [error, setError] = useState(null);
 
   const platforms = [

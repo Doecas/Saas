@@ -12,9 +12,10 @@ const ArticleGenerator = ({ onGeneration }) => {
   const [length, setLength] = useState('medium');
   const [tone, setTone] = useState('informative');
   const [language, setLanguage] = useState('english');
+  const [count, setCount] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [results, setResults] = useState([]);
+  const [copiedIndex, setCopiedIndex] = useState(null);
   const [error, setError] = useState(null);
 
   const lengths = [

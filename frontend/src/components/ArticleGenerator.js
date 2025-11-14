@@ -1,0 +1,247 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+import { Loader2, Copy, Check, X } from 'lucide-react';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const ArticleGenerator = ({ onGeneration }) => {
+  const [title, setTitle] = useState('');
+  const [keywords, setKeywords] = useState([]);
+  const [keywordInput, setKeywordInput] = useState('');
+  const [length, setLength] = useState('medium');
+  const [tone, setTone] = useState('informative');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState(null);
+
+  const lengths = [
+    { id: 'short', name: 'Short', desc: '500-800 words' },
+    { id: 'medium', name: 'Medium', desc: '1000-1500 words' },
+    { id: 'long', name: 'Long', desc: '2000-3000 words' }
+  ];
+
+  const tones = ['informative', 'professional', 'casual', 'technical', 'conversational'];
+
+  const handleAddKeyword = (e) => {
+    e.preventDefault();
+    if (keywordInput.trim() && !keywords.includes(keywordInput.trim())) {
+      setKeywords([...keywords, keywordInput.trim()]);
+      setKeywordInput('');
+    }
+  };
+
+  const handleRemoveKeyword = (keyword) => {
+    setKeywords(keywords.filter((k) => k !== keyword));
+  };
+
+  const handleGenerate = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const response = await axios.post(
+        `${API}/generate/article`,
+        { title, keywords, length, tone },
+        { withCredentials: true }
+      );
+      setResult(response.data);
+      onGeneration(response.data.credits_remaining);
+    } catch (error) {
+      setError(error.response?.data?.detail || 'Failed to generate article');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopy = () => {
+    if (result) {
+      navigator.clipboard.writeText(result.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gray-800 mb-6" data-testid="article-title">
+        Generate Blog Article
+      </h2>
+
+      <form onSubmit={handleGenerate} className="space-y-6">
+        {/* Title Input */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Article Title
+          </label>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="E.g., 10 Tips for Effective Time Management"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+            required
+            data-testid="title-input"
+          />
+        </div>
+
+        {/* Keywords */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Keywords (Press Enter to add)
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={keywordInput}
+              onChange={(e) => setKeywordInput(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleAddKeyword(e)}
+              placeholder="Add keyword..."
+              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+              data-testid="keyword-input"
+            />
+            <button
+              type="button"
+              onClick={handleAddKeyword}
+              className="px-6 py-3 bg-gray-200 hover:bg-gray-300 rounded-lg font-medium transition"
+              data-testid="add-keyword-btn"
+            >
+              Add
+            </button>
+          </div>
+          {keywords.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-3">
+              {keywords.map((keyword, index) => (
+                <span
+                  key={index}
+                  className="flex items-center space-x-1 bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm font-medium"
+                  data-testid={`keyword-tag-${index}`}
+                >
+                  <span>{keyword}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveKeyword(keyword)}
+                    className="hover:text-purple-900"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Length Selection */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-3">
+            Article Length
+          </label>
+          <div className="grid grid-cols-3 gap-3">
+            {lengths.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => setLength(l.id)}
+                className={`p-4 rounded-lg font-semibold transition ${
+                  length === l.id
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                data-testid={`length-${l.id}`}
+              >
+                <div>{l.name}</div>
+                <div className="text-xs mt-1 opacity-80">{l.desc}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Tone Selection */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Tone
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {tones.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTone(t)}
+                className={`px-4 py-2 rounded-lg font-medium capitalize transition ${
+                  tone === t
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                data-testid={`tone-${t}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg" data-testid="error-message">
+            {error}
+          </div>
+        )}
+
+        {/* Generate Button */}
+        <button
+          type="submit"
+          disabled={loading || keywords.length === 0}
+          className="w-full bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition flex items-center justify-center space-x-2"
+          data-testid="generate-btn"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" />
+              <span>Generating Article...</span>
+            </>
+          ) : (
+            <span>Generate Article</span>
+          )}
+        </button>
+      </form>
+
+      {/* Result */}
+      {result && (
+        <div className="mt-8 space-y-4" data-testid="result-container">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-gray-800">Generated Article</h3>
+            <button
+              onClick={handleCopy}
+              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+              data-testid="copy-btn"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-green-600" />
+                  <span className="text-green-600 font-medium">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 max-h-96 overflow-y-auto">
+            <div className="prose max-w-none text-gray-800" data-testid="generated-content">
+              {result.content.split('\n').map((line, index) => (
+                <p key={index} className="mb-2">{line}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ArticleGenerator;

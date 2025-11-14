@@ -1,0 +1,183 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+import { Loader2, Copy, Check } from 'lucide-react';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const SocialPostGenerator = ({ onGeneration }) => {
+  const [platform, setPlatform] = useState('linkedin');
+  const [topic, setTopic] = useState('');
+  const [tone, setTone] = useState('professional');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState(null);
+
+  const platforms = [
+    { id: 'linkedin', name: 'LinkedIn', color: 'bg-blue-600' },
+    { id: 'twitter', name: 'Twitter/X', color: 'bg-sky-500' },
+    { id: 'facebook', name: 'Facebook', color: 'bg-blue-700' },
+    { id: 'instagram', name: 'Instagram', color: 'bg-pink-600' }
+  ];
+
+  const tones = ['professional', 'casual', 'funny', 'inspiring'];
+
+  const handleGenerate = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const response = await axios.post(
+        `${API}/generate/social`,
+        { platform, topic, tone },
+        { withCredentials: true }
+      );
+      setResult(response.data);
+      onGeneration(response.data.credits_remaining);
+    } catch (error) {
+      setError(error.response?.data?.detail || 'Failed to generate content');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopy = () => {
+    if (result) {
+      navigator.clipboard.writeText(result.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gray-800 mb-6" data-testid="social-post-title">
+        Generate Social Media Post
+      </h2>
+
+      <form onSubmit={handleGenerate} className="space-y-6">
+        {/* Platform Selection */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-3">
+            Select Platform
+          </label>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {platforms.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPlatform(p.id)}
+                className={`p-4 rounded-lg font-semibold transition ${
+                  platform === p.id
+                    ? `${p.color} text-white`
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                data-testid={`platform-${p.id}`}
+              >
+                {p.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Topic Input */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            What's your post about?
+          </label>
+          <textarea
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            placeholder="E.g., Tips for remote work productivity, New product launch, Industry insights..."
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+            rows="3"
+            required
+            data-testid="topic-input"
+          />
+        </div>
+
+        {/* Tone Selection */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Tone
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {tones.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTone(t)}
+                className={`px-4 py-2 rounded-lg font-medium capitalize transition ${
+                  tone === t
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                data-testid={`tone-${t}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg" data-testid="error-message">
+            {error}
+          </div>
+        )}
+
+        {/* Generate Button */}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition flex items-center justify-center space-x-2"
+          data-testid="generate-btn"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" />
+              <span>Generating...</span>
+            </>
+          ) : (
+            <span>Generate Post</span>
+          )}
+        </button>
+      </form>
+
+      {/* Result */}
+      {result && (
+        <div className="mt-8 space-y-4" data-testid="result-container">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-gray-800">Generated Content</h3>
+            <button
+              onClick={handleCopy}
+              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+              data-testid="copy-btn"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-green-600" />
+                  <span className="text-green-600 font-medium">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
+            <p className="whitespace-pre-wrap text-gray-800" data-testid="generated-content">{result.content}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SocialPostGenerator;

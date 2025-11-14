@@ -65,6 +65,7 @@ class SocialPostRequest(BaseModel):
     topic: str
     tone: str = "professional"  # professional, casual, funny, inspiring
     language: str = "english"  # Target language for content
+    count: int = 1  # Number of variations to generate (1-7)
 
 
 class ArticleRequest(BaseModel):
@@ -73,6 +74,7 @@ class ArticleRequest(BaseModel):
     length: str = "medium"  # short, medium, long
     tone: str = "informative"
     language: str = "english"  # Target language for content
+    count: int = 1  # Number of variations to generate (1-7)
 
 
 class ProductDescriptionRequest(BaseModel):
@@ -81,6 +83,7 @@ class ProductDescriptionRequest(BaseModel):
     target_audience: str
     tone: str = "persuasive"
     language: str = "english"  # Target language for content
+    count: int = 1  # Number of variations to generate (1-7)
 
 
 # ==================== AUTH HELPERS ====================

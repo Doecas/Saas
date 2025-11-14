@@ -53,7 +53,7 @@ const ProductGenerator = ({ onGeneration }) => {
     try {
       const response = await axios.post(
         `${API}/generate/product`,
-        { product_name: productName, features, target_audience: targetAudience, tone },
+        { product_name: productName, features, target_audience: targetAudience, tone, language },
         { withCredentials: true }
       );
       setResult(response.data);

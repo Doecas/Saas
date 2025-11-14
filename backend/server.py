@@ -274,10 +274,14 @@ async def generate_social_post(
     request: SocialPostRequest,
     user: User = Depends(get_current_user)
 ):
-    """Generate social media post"""
-    # Check and deduct credits
-    if not await deduct_credit(user.id):
-        raise HTTPException(status_code=402, detail="Insufficient credits")
+    """Generate social media post(s)"""
+    # Validate count
+    count = min(max(request.count, 1), 7)  # Ensure between 1 and 7
+    
+    # Check if user has enough credits
+    user_doc = await db.users.find_one({"id": user.id}, {"_id": 0})
+    if user_doc["credits"] < count:
+        raise HTTPException(status_code=402, detail=f"Insufficient credits. Need {count}, have {user_doc['credits']}")
     
     # Build prompt based on platform
     platform_specs = {
@@ -302,32 +306,45 @@ Requirements:
 - Include relevant hashtags where appropriate
 - Use proper formatting
 - Write the entire post in {request.language.capitalize()}
+- Make this variation unique and different from others
 
 Generate only the post content, no explanations or meta-commentary."""
     
-    # Generate content
-    output = await generate_with_ai(prompt)
-    
-    # Save to database
-    content = GeneratedContent(
-        user_id=user.id,
-        content_type="social",
-        platform=request.platform,
-        input_params=request.model_dump(),
-        output=output
-    )
-    
-    content_dict = content.model_dump()
-    content_dict['created_at'] = content_dict['created_at'].isoformat()
-    await db.generated_content.insert_one(content_dict)
+    # Generate multiple variations
+    contents = []
+    for i in range(count):
+        # Deduct credit
+        await deduct_credit(user.id)
+        
+        # Add variation instruction
+        variation_prompt = prompt
+        if count > 1:
+            variation_prompt += f"\n\nThis is variation {i+1} of {count}. Make it distinctly different from the others."
+        
+        # Generate content
+        output = await generate_with_ai(variation_prompt)
+        contents.append(output)
+        
+        # Save to database
+        content = GeneratedContent(
+            user_id=user.id,
+            content_type="social",
+            platform=request.platform,
+            input_params=request.model_dump(),
+            output=output
+        )
+        
+        content_dict = content.model_dump()
+        content_dict['created_at'] = content_dict['created_at'].isoformat()
+        await db.generated_content.insert_one(content_dict)
     
     # Get updated credits
     updated_user = await db.users.find_one({"id": user.id}, {"_id": 0})
     
     return {
-        "content": output,
+        "contents": contents,
         "credits_remaining": updated_user["credits"],
-        "content_id": content.id
+        "count": count
     }
 
 

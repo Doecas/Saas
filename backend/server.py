@@ -344,12 +344,18 @@ async def generate_article(
     
     keywords_str = ", ".join(request.keywords)
     
+    # Language instruction
+    language_instruction = f"Write the entire article in {request.language.capitalize()}." if request.language != "english" else ""
+    
     prompt = f"""Write a {request.tone} blog article with the following specifications:
 
 Title: {request.title}
 Keywords to include: {keywords_str}
 Length: {word_count}
 Tone: {request.tone}
+Language: {request.language.capitalize()}
+
+{language_instruction}
 
 Requirements:
 - Create an engaging introduction
@@ -358,6 +364,7 @@ Requirements:
 - Provide valuable, well-researched information
 - End with a strong conclusion
 - Format with proper markdown (use ## for headings, **bold** for emphasis, etc.)
+- Write the complete article in {request.language.capitalize()}
 
 Write the complete article:"""
     

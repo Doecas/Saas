@@ -439,10 +439,14 @@ async def generate_product_description(
     request: ProductDescriptionRequest,
     user: User = Depends(get_current_user)
 ):
-    """Generate product description"""
-    # Check and deduct credits
-    if not await deduct_credit(user.id):
-        raise HTTPException(status_code=402, detail="Insufficient credits")
+    """Generate product description(s)"""
+    # Validate count
+    count = min(max(request.count, 1), 7)  # Ensure between 1 and 7
+    
+    # Check if user has enough credits
+    user_doc = await db.users.find_one({"id": user.id}, {"_id": 0})
+    if user_doc["credits"] < count:
+        raise HTTPException(status_code=402, detail=f"Insufficient credits. Need {count}, have {user_doc['credits']}")
     
     features_str = "\n".join([f"- {feature}" for feature in request.features])
     
@@ -468,31 +472,44 @@ Requirements:
 - Include a call-to-action
 - Keep it concise but impactful (200-400 words)
 - Write the entire description in {request.language.capitalize()}
+- Make this variation unique and different from others
 
 Generate the product description:"""
     
-    # Generate content
-    output = await generate_with_ai(prompt)
-    
-    # Save to database
-    content = GeneratedContent(
-        user_id=user.id,
-        content_type="product",
-        input_params=request.model_dump(),
-        output=output
-    )
-    
-    content_dict = content.model_dump()
-    content_dict['created_at'] = content_dict['created_at'].isoformat()
-    await db.generated_content.insert_one(content_dict)
+    # Generate multiple variations
+    contents = []
+    for i in range(count):
+        # Deduct credit
+        await deduct_credit(user.id)
+        
+        # Add variation instruction
+        variation_prompt = prompt
+        if count > 1:
+            variation_prompt += f"\n\nThis is variation {i+1} of {count}. Use a different angle or approach to make it unique."
+        
+        # Generate content
+        output = await generate_with_ai(variation_prompt)
+        contents.append(output)
+        
+        # Save to database
+        content = GeneratedContent(
+            user_id=user.id,
+            content_type="product",
+            input_params=request.model_dump(),
+            output=output
+        )
+        
+        content_dict = content.model_dump()
+        content_dict['created_at'] = content_dict['created_at'].isoformat()
+        await db.generated_content.insert_one(content_dict)
     
     # Get updated credits
     updated_user = await db.users.find_one({"id": user.id}, {"_id": 0})
     
     return {
-        "content": output,
+        "contents": contents,
         "credits_remaining": updated_user["credits"],
-        "content_id": content.id
+        "count": count
     }
 
 

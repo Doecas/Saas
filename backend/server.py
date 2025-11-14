@@ -282,13 +282,19 @@ async def generate_social_post(
     
     platform_spec = platform_specs.get(request.platform, "social media post")
     
+    # Language instruction
+    language_instruction = f"Write entirely in {request.language.capitalize()}." if request.language != "english" else ""
+    
     prompt = f"""Create a {request.tone} {platform_spec} about: {request.topic}
+
+{language_instruction}
 
 Requirements:
 - Match the platform's style and best practices
 - Be engaging and authentic
 - Include relevant hashtags where appropriate
 - Use proper formatting
+- Write the entire post in {request.language.capitalize()}
 
 Generate only the post content, no explanations or meta-commentary."""
     

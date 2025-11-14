@@ -9,6 +9,7 @@ const SocialPostGenerator = ({ onGeneration }) => {
   const [platform, setPlatform] = useState('linkedin');
   const [topic, setTopic] = useState('');
   const [tone, setTone] = useState('professional');
+  const [language, setLanguage] = useState('english');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -22,6 +23,19 @@ const SocialPostGenerator = ({ onGeneration }) => {
   ];
 
   const tones = ['professional', 'casual', 'funny', 'inspiring'];
+  
+  const languages = [
+    { id: 'english', name: 'English', flag: '🇬🇧' },
+    { id: 'french', name: 'Français', flag: '🇫🇷' },
+    { id: 'spanish', name: 'Español', flag: '🇪🇸' },
+    { id: 'german', name: 'Deutsch', flag: '🇩🇪' },
+    { id: 'italian', name: 'Italiano', flag: '🇮🇹' },
+    { id: 'portuguese', name: 'Português', flag: '🇵🇹' },
+    { id: 'dutch', name: 'Nederlands', flag: '🇳🇱' },
+    { id: 'arabic', name: 'العربية', flag: '🇸🇦' },
+    { id: 'chinese', name: '中文', flag: '🇨🇳' },
+    { id: 'japanese', name: '日本語', flag: '🇯🇵' }
+  ];
 
   const handleGenerate = async (e) => {
     e.preventDefault();

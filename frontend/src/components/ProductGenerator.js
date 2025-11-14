@@ -11,12 +11,26 @@ const ProductGenerator = ({ onGeneration }) => {
   const [featureInput, setFeatureInput] = useState('');
   const [targetAudience, setTargetAudience] = useState('');
   const [tone, setTone] = useState('persuasive');
+  const [language, setLanguage] = useState('english');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(null);
 
   const tones = ['persuasive', 'professional', 'casual', 'luxury', 'friendly'];
+  
+  const languages = [
+    { id: 'english', name: 'English', flag: '🇬🇧' },
+    { id: 'french', name: 'Français', flag: '🇫🇷' },
+    { id: 'spanish', name: 'Español', flag: '🇪🇸' },
+    { id: 'german', name: 'Deutsch', flag: '🇩🇪' },
+    { id: 'italian', name: 'Italiano', flag: '🇮🇹' },
+    { id: 'portuguese', name: 'Português', flag: '🇵🇹' },
+    { id: 'dutch', name: 'Nederlands', flag: '🇳🇱' },
+    { id: 'arabic', name: 'العربية', flag: '🇸🇦' },
+    { id: 'chinese', name: '中文', flag: '🇨🇳' },
+    { id: 'japanese', name: '日本語', flag: '🇯🇵' }
+  ];
 
   const handleAddFeature = (e) => {
     e.preventDefault();

@@ -182,6 +182,25 @@ const ProductGenerator = ({ onGeneration }) => {
           </div>
         </div>
 
+        {/* Language Selection */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Language / Langue
+          </label>
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent bg-white"
+            data-testid="language-select"
+          >
+            {languages.map((lang) => (
+              <option key={lang.id} value={lang.id}>
+                {lang.flag} {lang.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
         {/* Error Message */}
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg" data-testid="error-message">

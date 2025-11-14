@@ -59,7 +59,7 @@ const ArticleGenerator = ({ onGeneration }) => {
     try {
       const response = await axios.post(
         `${API}/generate/article`,
-        { title, keywords, length, tone },
+        { title, keywords, length, tone, language },
         { withCredentials: true }
       );
       setResult(response.data);

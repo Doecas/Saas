@@ -264,35 +264,44 @@ const ArticleGenerator = ({ onGeneration }) => {
         </button>
       </form>
 
-      {/* Result */}
-      {result && (
+      {/* Results */}
+      {results.length > 0 && (
         <div className="mt-8 space-y-4" data-testid="result-container">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-gray-800">Generated Article</h3>
-            <button
-              onClick={handleCopy}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
-              data-testid="copy-btn"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-4 h-4 text-green-600" />
-                  <span className="text-green-600 font-medium">Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-          </div>
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 max-h-96 overflow-y-auto">
-            <div className="prose max-w-none text-gray-800" data-testid="generated-content">
-              {result.content.split('\n').map((line, index) => (
-                <p key={index} className="mb-2">{line}</p>
-              ))}
-            </div>
+          <h3 className="text-lg font-bold text-gray-800">
+            Generated Variations ({results.length})
+          </h3>
+          <div className="space-y-4">
+            {results.map((content, index) => (
+              <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg p-6">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-semibold text-purple-600">
+                    Variation {index + 1}
+                  </span>
+                  <button
+                    onClick={() => handleCopy(content, index)}
+                    className="flex items-center space-x-2 px-3 py-1.5 bg-white hover:bg-gray-100 rounded-lg transition border border-gray-300"
+                    data-testid={`copy-btn-${index}`}
+                  >
+                    {copiedIndex === index ? (
+                      <>
+                        <Check className="w-4 h-4 text-green-600" />
+                        <span className="text-green-600 font-medium text-sm">Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        <span className="text-sm">Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="prose max-w-none text-gray-800 max-h-96 overflow-y-auto" data-testid={`generated-content-${index}`}>
+                  {content.split('\n').map((line, lineIndex) => (
+                    <p key={lineIndex} className="mb-2">{line}</p>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
